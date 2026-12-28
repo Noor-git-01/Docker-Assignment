@@ -1,0 +1,34 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Deploy Flask') {
+            steps {
+                sh '''
+                    cp -r backend/. /home/ubuntu/apps/Docker-Assignment/backend/
+                    cd /home/ubuntu/apps/Docker-Assignment/backend
+                    ./venv/bin/pip install -r requirements.txt
+                    sudo /usr/bin/systemctl restart flask-app
+                '''
+            }
+        }
+
+        stage('Verify Flask') {
+            steps {
+                sh '''
+                    sleep 3
+                    curl --fail http://127.0.0.1:5000/submit \
+                        -X POST \
+                        -H "Content-Type: application/json" \
+                        -d '{"name":"Jenkins","email":"test@example.com","message":"Flask deployment successful"}'
+                '''
+            }
+        }
+    }
+}

@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Deploy Express') {
+            steps {
+                sh '''
+                    cp -r frontend/. /home/ubuntu/apps/Docker-Assignment/frontend/
+                    cd /home/ubuntu/apps/Docker-Assignment/frontend
+                    npm install --omit=dev
+                    sudo /usr/bin/systemctl restart express-app
+                '''
+            }
+        }
+
+        stage('Verify Express') {
+            steps {
+                sh '''
+                    sleep 3
+                    curl --fail http://127.0.0.1:3000
+                '''
+            }
+        }
+    }
+}
