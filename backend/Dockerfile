@@ -8,11 +8,11 @@ WORKDIR /app
 
 # 3. Copy requirements file
 
-COPY requriements.txt .
+COPY requirements.txt .
 
 # 4. Install Python dependencies
 
-RUN pip install --no-cache-dir -r requriements.txt 
+RUN pip install --no-cache-dir -r requirements.txt 
 
 # 5. Copy application code
 
