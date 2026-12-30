@@ -1,0 +1,54 @@
+
+name: Docker Assignment CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Backend Dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+
+      - name: Check Flask Backend
+        run: |
+          python -m compileall backend
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Frontend Dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Check Express Frontend
+        run: |
+          node --check frontend/server.js
+
+      - name: Build Flask Docker Image
+        run: |
+          docker build -t flask-backend:ci ./backend
+
+      - name: Build Express Docker Image
+        run: |
+          docker build -t express-frontend:ci ./frontend
